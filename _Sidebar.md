@@ -1,1 +1,0 @@
-[Test](https://github.com/buiduylinh/AndroidTeam/wiki/Test)
