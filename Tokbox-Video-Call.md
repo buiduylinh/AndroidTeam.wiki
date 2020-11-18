@@ -1,8 +1,3 @@
-# Dillinger
-
-[![N|Solid](https://cldup.com/dTxpPi9lDf.thumb.png)](https://nodesource.com/products/nsolid)
-
-[![Build Status](https://travis-ci.org/joemccann/dillinger.svg?branch=master)](https://travis-ci.org/joemccann/dillinger)
 
 Tokbox là nền tẳng video call được đánh giá rất cao, thuộc top 10 nền tảng video call xịn nhất hiện tại
 
@@ -79,117 +74,98 @@ Phải đăng kí tài khoản thì mới có. Việc đăng kí tài kh
 * **TOKEN**
 >Mỗi token đại diện cho 1 user tham gia video call. 1 session có thể có nhiều token
 
-Status
+Connect Session
 ------
-Version 4 is now released and stable. Updates are released periodically with new features and bug fixes.
+```java
+ mSession = new Session.Builder(this, apiKey, sessionId).build();
+ mSession.setSessionListener(this);
+ mSession.connect(token);
+ 
+ 	@Override
+    public void onConnected(Session session) {
 
-Comments/bugs/questions/pull requests are always welcome! Please read [CONTRIBUTING.md][5] on how to report issues.
+        Log.d(LOG_TAG, "onConnected: Connected to session: "+session.getSessionId());
 
-Compatibility
--------------
+        // initialize Publisher and set this object to listen to Publisher events
+        mPublisher = new Publisher.Builder(this).build();
+        mPublisher.setPublisherListener(this);
 
- * **Minimum Android SDK**: Glide v4 requires a minimum API level of 14.
- * **Compile Android SDK**: Glide v4 requires you to compile against API 26 or later.
+        // set publisher video style to fill view
+        mPublisher.getRenderer().setStyle(BaseVideoRenderer.STYLE_VIDEO_SCALE,
+                BaseVideoRenderer.STYLE_VIDEO_FILL);
+        mPublisherViewContainer.addView(mPublisher.getView());
+        if (mPublisher.getView() instanceof GLSurfaceView) {
+            ((GLSurfaceView) mPublisher.getView()).setZOrderOnTop(true);
+        }
 
- If you need to support older versions of Android, consider staying on [Glide v3][14], which works on API 10, but is not actively maintained.
+        mSession.publish(mPublisher);
+    }
 
- * **OkHttp 3.x**: There is an optional dependency available called `okhttp3-integration`, see the [docs page][23].
- * **Volley**: There is an optional dependency available called `volley-integration`, see the [docs page][24].
- * **Round Pictures**: `CircleImageView`/`CircularImageView`/`RoundedImageView` are known to have [issues][18] with `TransitionDrawable` (`.crossFade()` with `.thumbnail()` or `.placeholder()`) and animated GIFs, use a [`BitmapTransformation`][19] (`.circleCrop()` will be available in v4) or `.dontAnimate()` to fix the issue.
- * **Huge Images** (maps, comic strips): Glide can load huge images by downsampling them, but does not support zooming and panning `ImageView`s as they require special resource optimizations (such as tiling) to work without `OutOfMemoryError`s.
+    @Override
+    public void onDisconnected(Session session) {
 
-Build
------
-Building Glide with gradle is fairly straight forward:
+        Log.d(LOG_TAG, "onDisconnected: Disconnected from session: "+session.getSessionId());
+    }
 
-```shell
-git clone https://github.com/bumptech/glide.git
-cd glide
-./gradlew jar
+    @Override
+    public void onStreamReceived(Session session, Stream stream) {
+
+        Log.d(LOG_TAG, "onStreamReceived: New Stream Received "+stream.getStreamId() + " in session: "+session.getSessionId());
+
+        if (mSubscriber == null) {
+            mSubscriber = new Subscriber.Builder(this, stream).build();
+            mSubscriber.getRenderer().setStyle(BaseVideoRenderer.STYLE_VIDEO_SCALE, BaseVideoRenderer.STYLE_VIDEO_FILL);
+            mSubscriber.setSubscriberListener(this);
+            mSession.subscribe(mSubscriber);
+            mSubscriberViewContainer.addView(mSubscriber.getView());
+        }
+    }
+
+    @Override
+    public void onStreamDropped(Session session, Stream stream) {
+
+        Log.d(LOG_TAG, "onStreamDropped: Stream Dropped: "+stream.getStreamId() +" in session: "+session.getSessionId());
+
+        if (mSubscriber != null) {
+            mSubscriber = null;
+            mSubscriberViewContainer.removeAllViews();
+        }
+    }
+
+    @Override
+    public void onError(Session session, OpentokError opentokError) {
+        Log.e(LOG_TAG, "onError: "+ opentokError.getErrorDomain() + " : " +
+                opentokError.getErrorCode() + " - "+opentokError.getMessage() + " in session: "+ session.getSessionId());
+
+        showOpenTokError(opentokError);
+    }
 ```
+>Khi thực hiện connect session tokbox đẩy về callback với các method trên
+```java
+@Override
+public void onConnected(Session session) {
 
-**Note**: Make sure your *Android SDK* has the *Android Support Repository* installed, and that your `$ANDROID_HOME` environment
-variable is pointing at the SDK or add a `local.properties` file in the root project with a `sdk.dir=...` line.
-
-Samples
--------
-Follow the steps in the [Build](#build) section to set up the project and then:
-
-```shell
-./gradlew :samples:flickr:run
-./gradlew :samples:giphy:run
-./gradlew :samples:svg:run
-./gradlew :samples:contacturi:run
+}
 ```
-You may also find precompiled APKs on the [releases page][1].
+>Method này được gọi khi connect session thành công. Ở đây cần tạo Publisher và đẩy data đi. Khi tạo Publisher chúng ta có thể lấy video local thông qua method 
+```java 
+mPublisher.getView()
+```
+>Sau khi lấy được local view thì add vào view của mình thôi, như vậy là có video local rồi
+```java
+@Override
+public void onStreamReceived(Session session, Stream stream) {
 
-Development
------------
-Follow the steps in the [Build](#build) section to setup the project and then edit the files however you wish.
-[Android Studio][26] cleanly imports both Glide's source and tests and is the recommended way to work with Glide.
-
-To open the project in Android Studio:
-
-1. Go to *File* menu or the *Welcome Screen*
-2. Click on *Open...*
-3. Navigate to Glide's root directory.
-4. Select `setting.gradle`
-
-For more details, see the [Contributing docs page][27].
-
-Getting Help
-------------
-To report a specific problem or feature request, [open a new issue on Github][5]. For questions, suggestions, or
-anything else, email [Glide's discussion group][6], or join our IRC channel: [irc.freenode.net#glide-library][13].
-
-Contributing
-------------
-Before submitting pull requests, contributors must sign Google's [individual contributor license agreement][7].
-
-Thanks
-------
-* The **Android team** and **Jake Wharton** for the [disk cache implementation][8] Glide's disk cache is based on.
-* **Dave Smith** for the [GIF decoder gist][9] Glide's GIF decoder is based on.
-* **Chris Banes** for his [gradle-mvn-push][10] script.
-* **Corey Hall** for Glide's [amazing logo][11].
-* Everyone who has contributed code and reported issues!
-
-Author
-------
-Sam Judd - @sjudd on GitHub, @samajudd on Twitter
-
-License
--------
-BSD, part MIT and Apache 2.0. See the [LICENSE][16] file for details.
-
-Disclaimer
----------
-This is not an official Google product.
+}
+```
+>Method này được gọi khi nhận được stream từ các Publisher khác. Mình chỉ cần lấy ra stream và hiển thị lên thôi. Cùng giống như Publisher, thằng Subscriber này cũng lấy được view ra thông qua method
+```java 
+mSubscriber.getView()
+```
+>Như vậy mình đã có remote view, add vào view của mình là xong. Đến bước này là có cả remote và local view
+>
+>Audio thì không cần lo vì nó tự record và play rồi.
 
 [1]: https://tokbox.com/developer/sdks/android/
 [2]: https://github.com/opentok/opentok-android-sdk-samples
 [3]: https://tokbox.com/account/#/
-[4]: https://www.jetbrains.com/idea/download/
-[5]: https://github.com/bumptech/glide/blob/master/CONTRIBUTING.md
-[6]: https://groups.google.com/forum/#!forum/glidelibrary
-[7]: https://developers.google.com/open-source/cla/individual
-[8]: https://github.com/JakeWharton/DiskLruCache
-[9]: https://gist.github.com/devunwired/4479231
-[10]: https://github.com/chrisbanes/gradle-mvn-push
-[11]: static/glide_logo.png
-[12]: https://github.com/bumptech/glide/wiki/Integration-Libraries
-[13]: http://webchat.freenode.net/?channels=glide-library
-[14]: https://github.com/bumptech/glide/tree/3.0
-[15]: https://github.com/bumptech/glide/tree/master
-[16]: https://github.com/bumptech/glide/blob/master/LICENSE
-[17]: http://bumptech.github.io/glide/dev/snapshots.html
-[18]: https://github.com/bumptech/glide/issues?q=is%3Aissue+CircleImageView+OR+CircularImageView+OR+RoundedImageView
-[19]: https://github.com/wasabeef/glide-transformations
-[20]: https://bumptech.github.io/glide/
-[22]: https://muyangmin.github.io/glide-docs-cn/
-[23]: http://bumptech.github.io/glide/int/okhttp3.html
-[24]: http://bumptech.github.io/glide/int/volley.html
-[25]: http://bumptech.github.io/glide/doc/download-setup.html#proguard
-[26]: https://developer.android.com/studio/index.html
-[27]: http://bumptech.github.io/glide/dev/contributing.html
-[28]: http://bumptech.github.io/glide/doc/download-setup.html
