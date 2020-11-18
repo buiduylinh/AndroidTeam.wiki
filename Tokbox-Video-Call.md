@@ -4,178 +4,192 @@
 
 [![Build Status](https://travis-ci.org/joemccann/dillinger.svg?branch=master)](https://travis-ci.org/joemccann/dillinger)
 
-Dillinger is a cloud-enabled, mobile-ready, offline-storage, AngularJS powered HTML5 Markdown editor.
+Tokbox là nền tẳng video call được đánh giá rất cao, thuộc top 10 nền tảng video call xịn nhất hiện tại
 
-  - Type some Markdown on the left
-  - See HTML in the right
-  - Magic
+# Tokbox Features
+  - Video call 1-1, group
+  - Voice call only
+  - Custom Publish resource
+  - Thống kê trạng thái cuộc gọi
+# Ưu điểm
+  - Hình ảnh sắc nét
+  - Độ trễ thấp
+  - Ít giật lag
+  - Resolution lên đến 1280*720
+  - Support cả H264 và VP8
+# Nhược điểm
+  - Thời gian connect session lâu ~3s
 
-# New Features!
+# Implement
+--------
 
-  - Import a HTML file and watch it magically convert to Markdown
-  - Drag and drop images (requires your Dropbox account be linked)
+Thêm đoạn này vào build.gradle của project
+
+```gradlemaven { url "http://tokbox.bintray.com/maven" }```
+
+Thêm đoạn này vào build.gradle của app
+```gradle
+dependencies {
+  implementation 'com.opentok.android:opentok-android-sdk:2.18.1'
+}
+```
+>Lên trang chủ của Tokbox để biết version mới nhất [Tokbox][1]
 
 
-You can also:
-  - Import and save files from GitHub, Dropbox, Google Drive and One Drive
-  - Drag and drop markdown and HTML files into Dillinger
-  - Export documents as Markdown, HTML and PDF
+ProGuard
+--------
+Nhớ thêm đoạn này vào không build release nó crash 
 
-Markdown is a lightweight markup language based on the formatting conventions that people naturally use in email.  As [John Gruber] writes on the [Markdown site][df1]
-
-> The overriding design goal for Markdown's
-> formatting syntax is to make it as readable
-> as possible. The idea is that a
-> Markdown-formatted document should be
-> publishable as-is, as plain text, without
-> looking like it's been marked up with tags
-> or formatting instructions.
-
-This text you see here is *actually* written in Markdown! To get a feel for Markdown's syntax, type some text into the left window and watch the results in the right.
-
-### Tech
-
-Dillinger uses a number of open source projects to work properly:
-
-* [AngularJS] - HTML enhanced for web apps!
-* [Ace Editor] - awesome web-based text editor
-* [markdown-it] - Markdown parser done right. Fast and easy to extend.
-* [Twitter Bootstrap] - great UI boilerplate for modern web apps
-* [node.js] - evented I/O for the backend
-* [Express] - fast node.js network app framework [@tjholowaychuk]
-* [Gulp] - the streaming build system
-* [Breakdance](https://breakdance.github.io/breakdance/) - HTML to Markdown converter
-* [jQuery] - duh
-
-And of course Dillinger itself is open source with a [public repository][dill]
- on GitHub.
-
-### Installation
-
-Dillinger requires [Node.js](https://nodejs.org/) v4+ to run.
-
-Install the dependencies and devDependencies and start the server.
-
-```sh
-$ cd dillinger
-$ npm install -d
-$ node app
+```pro
+-keep class com.opentok.** { *; }
+-dontwarn com.opentok.**
 ```
 
-For production environments...
+Triển khai Tokbox như thế nào?
+-------------------
+Cách đơn giản nhất để triển khai là clone [Sample][2] của thằng Tokbox về
 
-```sh
-$ npm install --production
-$ NODE_ENV=production node app
+Mở Project Basic-Video-Chat
+
+Trong class OpenTokConfig.java
+
+```java
+    // Replace with your OpenTok API key
+    public static final String API_KEY = "";
+    // Replace with a generated Session ID
+    public static final String SESSION_ID = "";
+    // Replace with a generated token (from the dashboard or using an OpenTok server SDK)
+    public static final String TOKEN = "";
+```
+>Chúng ta sẽ thấy nó có 3 tham số cần phải config. 3 tham số đó cần lấy trên [Dashboard][3] của thằng Tokbox
+Phải đăng kí tài khoản thì mới có. Việc đăng kí tài khoản khá dễ dàng, sau khi đăng kí nó sẽ cho mình 1 ít tiền để test. Nếu test 1-1 thì dùng vài tháng cũng không hết.
+
+
+* **API_KEY**
+>Mỗi app có 1 API_KEY nó không bao giờ thay đổi
+* **SESSION_ID**
+>Mỗi sessionId đại diện cho 1 cuộc gọi
+>
+>Có 2 loại:
+>
+>Router: Thông qua Media server, có thể record được
+>
+>Relayed: P2P, không support record
+
+* **TOKEN**
+>Mỗi token đại diện cho 1 user tham gia video call. 1 session có thể có nhiều token
+
+Status
+------
+Version 4 is now released and stable. Updates are released periodically with new features and bug fixes.
+
+Comments/bugs/questions/pull requests are always welcome! Please read [CONTRIBUTING.md][5] on how to report issues.
+
+Compatibility
+-------------
+
+ * **Minimum Android SDK**: Glide v4 requires a minimum API level of 14.
+ * **Compile Android SDK**: Glide v4 requires you to compile against API 26 or later.
+
+ If you need to support older versions of Android, consider staying on [Glide v3][14], which works on API 10, but is not actively maintained.
+
+ * **OkHttp 3.x**: There is an optional dependency available called `okhttp3-integration`, see the [docs page][23].
+ * **Volley**: There is an optional dependency available called `volley-integration`, see the [docs page][24].
+ * **Round Pictures**: `CircleImageView`/`CircularImageView`/`RoundedImageView` are known to have [issues][18] with `TransitionDrawable` (`.crossFade()` with `.thumbnail()` or `.placeholder()`) and animated GIFs, use a [`BitmapTransformation`][19] (`.circleCrop()` will be available in v4) or `.dontAnimate()` to fix the issue.
+ * **Huge Images** (maps, comic strips): Glide can load huge images by downsampling them, but does not support zooming and panning `ImageView`s as they require special resource optimizations (such as tiling) to work without `OutOfMemoryError`s.
+
+Build
+-----
+Building Glide with gradle is fairly straight forward:
+
+```shell
+git clone https://github.com/bumptech/glide.git
+cd glide
+./gradlew jar
 ```
 
-### Plugins
+**Note**: Make sure your *Android SDK* has the *Android Support Repository* installed, and that your `$ANDROID_HOME` environment
+variable is pointing at the SDK or add a `local.properties` file in the root project with a `sdk.dir=...` line.
 
-Dillinger is currently extended with the following plugins. Instructions on how to use them in your own application are linked below.
+Samples
+-------
+Follow the steps in the [Build](#build) section to set up the project and then:
 
-| Plugin | README |
-| ------ | ------ |
-| Dropbox | [plugins/dropbox/README.md][PlDb] |
-| GitHub | [plugins/github/README.md][PlGh] |
-| Google Drive | [plugins/googledrive/README.md][PlGd] |
-| OneDrive | [plugins/onedrive/README.md][PlOd] |
-| Medium | [plugins/medium/README.md][PlMe] |
-| Google Analytics | [plugins/googleanalytics/README.md][PlGa] |
-
-
-### Development
-
-Want to contribute? Great!
-
-Dillinger uses Gulp + Webpack for fast developing.
-Make a change in your file and instantaneously see your updates!
-
-Open your favorite Terminal and run these commands.
-
-First Tab:
-```sh
-$ node app
+```shell
+./gradlew :samples:flickr:run
+./gradlew :samples:giphy:run
+./gradlew :samples:svg:run
+./gradlew :samples:contacturi:run
 ```
+You may also find precompiled APKs on the [releases page][1].
 
-Second Tab:
-```sh
-$ gulp watch
-```
+Development
+-----------
+Follow the steps in the [Build](#build) section to setup the project and then edit the files however you wish.
+[Android Studio][26] cleanly imports both Glide's source and tests and is the recommended way to work with Glide.
 
-(optional) Third:
-```sh
-$ karma test
-```
-#### Building for source
-For production release:
-```sh
-$ gulp build --prod
-```
-Generating pre-built zip archives for distribution:
-```sh
-$ gulp build dist --prod
-```
-### Docker
-Dillinger is very easy to install and deploy in a Docker container.
+To open the project in Android Studio:
 
-By default, the Docker will expose port 8080, so change this within the Dockerfile if necessary. When ready, simply use the Dockerfile to build the image.
+1. Go to *File* menu or the *Welcome Screen*
+2. Click on *Open...*
+3. Navigate to Glide's root directory.
+4. Select `setting.gradle`
 
-```sh
-cd dillinger
-docker build -t joemccann/dillinger:${package.json.version} .
-```
-This will create the dillinger image and pull in the necessary dependencies. Be sure to swap out `${package.json.version}` with the actual version of Dillinger.
+For more details, see the [Contributing docs page][27].
 
-Once done, run the Docker image and map the port to whatever you wish on your host. In this example, we simply map port 8000 of the host to port 8080 of the Docker (or whatever port was exposed in the Dockerfile):
+Getting Help
+------------
+To report a specific problem or feature request, [open a new issue on Github][5]. For questions, suggestions, or
+anything else, email [Glide's discussion group][6], or join our IRC channel: [irc.freenode.net#glide-library][13].
 
-```sh
-docker run -d -p 8000:8080 --restart="always" <youruser>/dillinger:${package.json.version}
-```
+Contributing
+------------
+Before submitting pull requests, contributors must sign Google's [individual contributor license agreement][7].
 
-Verify the deployment by navigating to your server address in your preferred browser.
+Thanks
+------
+* The **Android team** and **Jake Wharton** for the [disk cache implementation][8] Glide's disk cache is based on.
+* **Dave Smith** for the [GIF decoder gist][9] Glide's GIF decoder is based on.
+* **Chris Banes** for his [gradle-mvn-push][10] script.
+* **Corey Hall** for Glide's [amazing logo][11].
+* Everyone who has contributed code and reported issues!
 
-```sh
-127.0.0.1:8000
-```
-
-#### Kubernetes + Google Cloud
-
-See [KUBERNETES.md](https://github.com/joemccann/dillinger/blob/master/KUBERNETES.md)
-
-
-### Todos
-
- - Write MORE Tests
- - Add Night Mode
+Author
+------
+Sam Judd - @sjudd on GitHub, @samajudd on Twitter
 
 License
-----
+-------
+BSD, part MIT and Apache 2.0. See the [LICENSE][16] file for details.
 
-MIT
+Disclaimer
+---------
+This is not an official Google product.
 
-
-**Free Software, Hell Yeah!**
-
-[//]: # (These are reference links used in the body of this note and get stripped out when the markdown processor does its job. There is no need to format nicely because it shouldn't be seen. Thanks SO - http://stackoverflow.com/questions/4823468/store-comments-in-markdown-syntax)
-
-
-   [dill]: <https://github.com/joemccann/dillinger>
-   [git-repo-url]: <https://github.com/joemccann/dillinger.git>
-   [john gruber]: <http://daringfireball.net>
-   [df1]: <http://daringfireball.net/projects/markdown/>
-   [markdown-it]: <https://github.com/markdown-it/markdown-it>
-   [Ace Editor]: <http://ace.ajax.org>
-   [node.js]: <http://nodejs.org>
-   [Twitter Bootstrap]: <http://twitter.github.com/bootstrap/>
-   [jQuery]: <http://jquery.com>
-   [@tjholowaychuk]: <http://twitter.com/tjholowaychuk>
-   [express]: <http://expressjs.com>
-   [AngularJS]: <http://angularjs.org>
-   [Gulp]: <http://gulpjs.com>
-
-   [PlDb]: <https://github.com/joemccann/dillinger/tree/master/plugins/dropbox/README.md>
-   [PlGh]: <https://github.com/joemccann/dillinger/tree/master/plugins/github/README.md>
-   [PlGd]: <https://github.com/joemccann/dillinger/tree/master/plugins/googledrive/README.md>
-   [PlOd]: <https://github.com/joemccann/dillinger/tree/master/plugins/onedrive/README.md>
-   [PlMe]: <https://github.com/joemccann/dillinger/tree/master/plugins/medium/README.md>
-   [PlGa]: <https://github.com/RahulHP/dillinger/blob/master/plugins/googleanalytics/README.md>
+[1]: https://tokbox.com/developer/sdks/android/
+[2]: https://github.com/opentok/opentok-android-sdk-samples
+[3]: https://tokbox.com/account/#/
+[4]: https://www.jetbrains.com/idea/download/
+[5]: https://github.com/bumptech/glide/blob/master/CONTRIBUTING.md
+[6]: https://groups.google.com/forum/#!forum/glidelibrary
+[7]: https://developers.google.com/open-source/cla/individual
+[8]: https://github.com/JakeWharton/DiskLruCache
+[9]: https://gist.github.com/devunwired/4479231
+[10]: https://github.com/chrisbanes/gradle-mvn-push
+[11]: static/glide_logo.png
+[12]: https://github.com/bumptech/glide/wiki/Integration-Libraries
+[13]: http://webchat.freenode.net/?channels=glide-library
+[14]: https://github.com/bumptech/glide/tree/3.0
+[15]: https://github.com/bumptech/glide/tree/master
+[16]: https://github.com/bumptech/glide/blob/master/LICENSE
+[17]: http://bumptech.github.io/glide/dev/snapshots.html
+[18]: https://github.com/bumptech/glide/issues?q=is%3Aissue+CircleImageView+OR+CircularImageView+OR+RoundedImageView
+[19]: https://github.com/wasabeef/glide-transformations
+[20]: https://bumptech.github.io/glide/
+[22]: https://muyangmin.github.io/glide-docs-cn/
+[23]: http://bumptech.github.io/glide/int/okhttp3.html
+[24]: http://bumptech.github.io/glide/int/volley.html
+[25]: http://bumptech.github.io/glide/doc/download-setup.html#proguard
+[26]: https://developer.android.com/studio/index.html
+[27]: http://bumptech.github.io/glide/dev/contributing.html
+[28]: http://bumptech.github.io/glide/doc/download-setup.html
