@@ -6,7 +6,11 @@ Khung đa phương tiện Android bao gồm hỗ trợ chụp và mã hóa nhi�
 
 Để có thể ghi âm, ứng dụng của bạn phải cho người dùng biết rằng ứng dụng sẽ truy cập đầu vào âm thanh của thiết bị. Bạn phải bao gồm thẻ quyền này trong file manifest:
 
-`<uses-permission android:name="android.permission.RECORD_AUDIO" />`
+```java
+
+<uses-permission android:name="android.permission.RECORD_AUDIO" />
+
+```
 
 **RECORD_AUDIO** được coi là một quyền "nguy hiểm" vì nó có thể gây rủi ro cho quyền riêng tư của người dùng. Bắt đầu với Android 6.0 (API cấp 23), ứng dụng sử dụng quyền nguy hiểm phải yêu cầu người dùng phê duyệt tại thời điểm chạy. Sau khi người dùng đã cấp quyền, ứng dụng sẽ ghi nhớ và không hỏi lại. Mã mẫu dưới đây cho thấy cách thực hiện hành vi này bằng cách sử dụng ActivityCompat.requestPermissions().
 
@@ -20,7 +24,11 @@ Khởi tạo một phiên bản mới của **MediaRecorder** bằng các lệnh
 
 * Đặt định dạng tệp đầu ra bằng cách sử dụng `setOutputFormat()`. Lưu ý rằng bắt đầu với Android 8.0 (API cấp 26) **MediaRecorder** hỗ trợ định dạng MPEG2_TS, rất hữu ích để phát trực tuyến:
 
- `mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_2_TS);`
+ ```java
+
+mediaRecorder.setOutputFormat(MediaRecorder.OutputFormat.MPEG_2_TS);
+
+```
 
 * Đặt tên tệp đầu ra bằng cách sử dụng `setOutputFile()`. Bạn phải chỉ định một bộ mô tả tệp đại diện cho một tệp thực tế.
 
